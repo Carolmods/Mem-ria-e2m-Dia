@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Memória em Dia</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#5f9a7a"><link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#f6f1e7;--card:#fff;--tx:#2b3a33;--mu:#6b7a72;--g:#5f9a7a;--gd:#3f7a5b;--gl:#e3efe7;--bd:#e6dfd0;--wn:#c9894b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c2420;--card:#27322c;--tx:#eef2ee;--mu:#a5b3aa;--g:#7fbf9a;--gd:#9ad2b2;--gl:#2f4237;--bd:#3a473f;--wn:#e0a468}}
+:root[data-theme="dark"]{--bg:#1c2420;--card:#27322c;--tx:#eef2ee;--mu:#a5b3aa;--g:#7fbf9a;--gd:#9ad2b2;--gl:#2f4237;--bd:#3a473f;--wn:#e0a468}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:20px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#app{max-width:480px;margin:0 auto;padding:16px 16px calc(100px + env(safe-area-inset-bottom,0px))}
+h1{font-size:28px;margin:4px 0}h2{font-size:23px;margin:20px 0 10px}p{margin:6px 0}
+.mu{color:var(--mu);font-size:17px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:24px;padding:16px;margin:12px 0}
+.demo{background:var(--gl);border-radius:16px;padding:10px 14px;font-size:15px;color:var(--tx)}
+.bar{height:16px;background:var(--gl);border-radius:99px;overflow:hidden;margin:10px 0}
+.bar i{display:block;height:100%;background:var(--g);border-radius:99px;transition:width .4s}
+.act{display:flex;align-items:center;gap:12px}
+.chk{flex:none;width:56px;height:56px;border-radius:50%;border:3px solid var(--g);background:none;color:#fff;font-size:30px;cursor:pointer}
+.chk.on{background:var(--g)}
+.act .t{flex:1;min-width:0}.act b{font-size:21px;display:block}
+.act.d b{text-decoration:line-through;color:var(--mu)}
+.ed{background:none;border:0;font-size:24px;padding:10px;cursor:pointer;color:var(--mu)}
+.btn{display:block;width:100%;min-height:58px;border:0;border-radius:20px;background:var(--gd);color:#fff;font-size:20px;font-weight:600;padding:12px;margin:12px 0;cursor:pointer}
+.btn.s{background:var(--gl);color:var(--gd)}.btn:disabled{opacity:.5}
+label{display:block;font-weight:600;margin:14px 0 6px}
+input,select,textarea{width:100%;font:inherit;padding:12px;border-radius:14px;border:2px solid var(--bd);background:var(--card);color:var(--tx)}
+.opt{display:flex;align-items:center;gap:12px;padding:10px 0;font-weight:400;margin:0}
+.opt input{width:28px;height:28px;flex:none}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--bd);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav div{display:flex;width:100%;max-width:480px}
+nav button{flex:1;background:none;border:0;padding:10px 2px;font-size:14px;color:var(--mu);cursor:pointer;min-height:68px}
+nav button span{display:block;font-size:26px}nav button.on{color:var(--gd);font-weight:700}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:9}
+.sh{background:var(--bg);width:100%;max-width:480px;border-radius:28px 28px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom,0px));max-height:90vh;overflow:auto}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.big{font-size:34px;font-weight:700;color:var(--gd)}
+.tag{display:inline-block;background:var(--gl);color:var(--gd);border-radius:99px;padding:2px 12px;font-size:15px;margin:2px 4px 2px 0}
+.note{border-left:5px solid var(--wn);background:var(--card);border-radius:12px;padding:10px 14px;font-size:16px;margin:12px 0}
+svg{width:100%;height:auto}
+</style></head><body><div id="app"></div>
+<nav><div id="nav"></div></nav><div id="modal"></div>
+<script src="jspdf.umd.min.js"></script>
+<script>
+const KEY="memdia-demo2",$=s=>document.querySelector(s);
+const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);d.setHours(10,0,0,0);return d.toISOString()};
+const def=()=>({acts:[
+{id:1,n:"Cochilo e descanso",t:"14:30",f:"Todos os dias",i:"😴",done:true},
+{id:2,n:"Caminhada ou saída",t:"15:30",f:"Todos os dias",i:"🚶",done:false},
+{id:3,n:"YouTube e contar o que viu",t:"17:00",f:"Todos os dias",i:"📺",done:false},
+{id:4,n:"Duolingo",t:"18:30",f:"Todos os dias",i:"🦉",done:false},
+{id:5,n:"Leitura",t:"19:30",f:"Todos os dias",i:"📖",done:false},
+{id:6,n:"Palavras cruzadas",t:"20:15",f:"3 vezes por semana",i:"🧩",done:false}],
+hist:[[5,6],[6,6],[4,6],[5,6],[6,6],[3,6]],
+ent:[
+{id:1,dt:ago(1),tipos:["Repetição"],ex:"Perguntou três vezes a que horas era a consulta.",sono:"Dormiu bem",lemb:3,aut:"Preparou o café sozinha."},
+{id:2,dt:ago(3),tipos:["Esquecimento","Tarefas habituais"],ex:"Esqueceu o fogão ligado depois do almoço.",sono:"Dormiu mal",lemb:4,aut:"Precisou de ajuda com o celular."},
+{id:3,dt:ago(6),tipos:["Lembrar acontecimentos"],ex:"Não lembrou da visita da neta no domingo.",sono:"Muito cansaço",lemb:2,aut:""},
+{id:4,dt:ago(9),tipos:["Repetição"],ex:"Contou a mesma história da viagem duas vezes.",sono:"Dormiu bem",lemb:2,aut:"Foi à padaria sozinha."},
+{id:5,dt:ago(12),tipos:["Esquecimento"],ex:"Procurou os óculos por muito tempo.",sono:"Dormiu bem",lemb:1,aut:""},
+{id:6,dt:ago(16),tipos:["Comportamento"],ex:"Ficou mais irritada no fim da tarde.",sono:"Dormiu mal",lemb:3,aut:""}]});
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.acts)S=def();
+S.pin=S.pin||"1234";
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let tab="rotina",rep=7,unlocked=false,pinBuf="",pinErr=false;
+const TABS=[["rotina","🏠","Rotina"],["diario","📝","Diário"],["familia","👨‍👩‍👧","Família"],["relatorio","📄","Relatório"]];
+const FREQ=["Todos os dias","Dias úteis","3 vezes por semana","Uma vez por semana"];
+const TIPOS=[["Esquecimento","Esquecimento observado"],["Repetição","Repetiu perguntas ou histórias"],["Lembrar acontecimentos","Dificuldade para lembrar acontecimentos"],["Tarefas habituais","Dificuldade em tarefas habituais"],["Comportamento","Alteração de comportamento"]];
+const MSG=["Cada pequeno passo conta. 🌿","Que bom ter você por aqui hoje.","Sem pressa: o seu ritmo é o certo.","Um dia de cada vez, com carinho."];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fd=iso=>new Date(iso).toLocaleDateString("pt-BR",{day:"2-digit",month:"short"});
+const DEMO='<div class="demo">Protótipo com dados fictícios. Os dados ficam só neste aparelho e não há sincronização. Para guardar uma cópia, use “Backup” na área da família.</div>';
+function nav(){$("#nav").innerHTML=TABS.map(t=>`<button class="${tab==t[0]?"on":""}" onclick="go('${t[0]}')"><span>${t[1]}</span>${t[2]}</button>`).join("")}
+function go(t){tab=t;if(t=="rotina")unlocked=false;pinBuf="";pinErr=false;render();window.scrollTo(0,0)}
+function render(){nav();$("#app").innerHTML=(tab!="rotina"&&!unlocked)?lock():({rotina,diario,familia,relatorio})[tab]()}
+function lock(){const dots=[0,1,2,3].map(i=>`<span style="width:20px;height:20px;border-radius:50%;display:inline-block;margin:0 8px;background:${i<pinBuf.length?"var(--g)":"var(--bd)"}"></span>`).join("");
+const keys=[1,2,3,4,5,6,7,8,9,"",0,"x"].map(k=>k===""?"<div></div>":`<button class="btn s" style="margin:0" onclick="key('${k}')">${k=="x"?"⌫":k}</button>`).join("");
+return `<div class="demo">Protótipo: o PIN de demonstração é 1234.</div><div style="text-align:center"><div style="font-size:48px;margin-top:16px">🔒</div><h1>Área da família</h1><p class="mu">Digite o PIN de 4 números.</p><p>${dots}</p><p style="color:var(--wn);min-height:28px">${pinErr?"PIN incorreto. Tente de novo.":""}</p><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:320px;margin:0 auto">${keys}</div></div>`}
+function key(d){pinErr=false;if(d=="x")pinBuf=pinBuf.slice(0,-1);else if(pinBuf.length<4)pinBuf+=d;
+if(pinBuf.length==4){if(pinBuf==S.pin)unlocked=true;else pinErr=true;pinBuf=""}render()}
+async function saveFile(name,data){const b=new Blob([data]),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+async function expPdf(){const m=$("#pm2");try{if(!window.jspdf){m.textContent="Não foi possível gerar o PDF aqui.";return}
+const s=stats(rep),cnt={},now=Date.now(),ag=e=>(now-new Date(e.dt))/864e5;
+s.E.forEach(e=>e.tipos.forEach(t=>cnt[t]=(cnt[t]||0)+1));
+const ant=S.ent.filter(e=>ag(e)>rep&&ag(e)<=rep*2).length;
+const doc=new window.jspdf.jsPDF({unit:"mm",format:"a4"});let y=20;
+const ln=(t,z,b)=>{z=z||11;doc.setFont("helvetica",b?"bold":"normal");doc.setFontSize(z);doc.splitTextToSize(String(t),170).forEach(l=>{if(y>278){doc.addPage();y=20}doc.text(l,20,y);y+=z*0.45+1.6})};
+const H=t=>{y+=3;ln(t,13,1)};
+ln("Memória em Dia - Relatório para a consulta",16,1);
+ln("Período: últimos "+rep+" dias. Gerado em "+new Date().toLocaleDateString("pt-BR")+".");
+ln("Protótipo com dados fictícios de demonstração.");
+H("Resumo das atividades");
+S.acts.forEach(a=>ln("- "+a.n+", "+a.t+", "+a.f));
+H("Registros da família");
+ln("Registros no período: "+s.E.length+" (período anterior de mesmo tamanho: "+ant+").");
+ln("Lembretes necessários: "+s.lemb+".");
+ln("Tipos: "+(Object.keys(cnt).map(k=>k+" ("+cnt[k]+")").join(", ")||"nenhum")+".");
+H("Detalhes e exemplos concretos");
+s.E.sort((a,b)=>a.dt.localeCompare(b.dt)).forEach(e=>{ln(fd(e.dt)+" - "+(e.tipos.join(", ")||"observação livre")+". Sono: "+e.sono+". Lembretes: "+e.lemb+".",11,1);ln("Exemplo: "+e.ex);if(e.aut)ln("Autonomia: "+e.aut);y+=1});
+H("Para conversar com o médico");
+ln("Mudanças percebidas pela família, sono e cansaço, autonomia nas tarefas e dúvidas sobre as atividades.");
+y+=3;ln("Este relatório reúne observações da família. Não é diagnóstico e não indica, sozinho, melhora ou piora clínica.",10);
+await saveFile("memoria-em-dia-relatorio.pdf",doc.output("arraybuffer"));m.textContent="PDF pronto."}catch(e){m.textContent=e&&e.code=="declined"?"Salvamento cancelado.":"Não foi possível gerar o PDF."}}
+async function expData(){const m=$("#bm");try{await saveFile("memoria-em-dia-copia-"+new Date().toISOString().slice(0,10)+".json",JSON.stringify(S,null,1));m.textContent="Cópia pronta."}catch(e){m.textContent="Não foi possível salvar a cópia."}}
+const cl=x=>String(x??"").replace(/[<>&"'`]/g,"");
+function impData(f){const m=$("#bm");if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.acts)||!Array.isArray(d.ent))throw 0;
+const h=(Array.isArray(d.hist)?d.hist:[]).slice(-6).map(x=>[+x[0]||0,+x[1]||0]);while(h.length<6)h.unshift([0,0]);
+S={pin:/^\d{4}$/.test(d.pin)?d.pin:S.pin,hist:h,
+acts:d.acts.slice(0,50).map((x,i)=>({id:i+1,n:cl(x.n),t:cl(x.t).slice(0,5),f:cl(x.f),i:cl(x.i).slice(0,4),done:!!x.done})),
+ent:d.ent.slice(0,500).map((e,i)=>({id:i+1,dt:isNaN(new Date(e.dt))?new Date().toISOString():new Date(e.dt).toISOString(),tipos:(Array.isArray(e.tipos)?e.tipos:[]).map(cl),ex:cl(e.ex),sono:cl(e.sono),lemb:+e.lemb||0,aut:cl(e.aut)}))};
+save();render();$("#bm").textContent="Cópia restaurada."}catch(e){m.textContent="Este arquivo não parece uma cópia do Memória em Dia."}};r.readAsText(f)}
+function setPin(){const v=$("#np").value;if(!/^\d{4}$/.test(v)){$("#pm").textContent="Use exatamente 4 números.";return}S.pin=v;save();$("#np").value="";$("#pm").textContent="PIN alterado."}
+function rotina(){
+const h=new Date().getHours(),g=h<12?"Bom dia":h<18?"Boa tarde":"Boa noite";
+const d=new Date().toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"});
+const n=S.acts.filter(a=>a.done).length,tot=S.acts.length,p=tot?Math.round(n/tot*100):0;
+return DEMO+`<h1>${g}! ☀️</h1><p class="mu" style="text-transform:capitalize">${d}</p>
+<div class="card"><b>Hoje: ${n} de ${tot} atividades</b><div class="bar"><i style="width:${p}%"></i></div><p class="mu">${MSG[new Date().getDate()%4]}</p></div>
+<div class="card" style="display:flex;gap:12px;align-items:center"><span style="font-size:30px">💼</span><div><b>Trabalho</b><br><span class="mu">7:00 às 14:00 · depois, hora de descansar</span></div></div><h2>Minhas atividades</h2>`+S.acts.slice().sort((a,b)=>a.t.localeCompare(b.t)).map(a=>`<div class="card act ${a.done?"d":""}">
+<button class="chk ${a.done?"on":""}" aria-label="Marcar como concluída" onclick="tog(${a.id})">${a.done?"✓":""}</button>
+<div class="t"><b>${a.i} ${esc(a.n)}</b><span class="mu">${a.t} · ${a.f}</span></div>
+<button class="ed" aria-label="Editar" onclick="editAct(${a.id})">✏️</button></div>`).join("")+
+`<button class="btn s" onclick="editAct(0)">+ Nova atividade</button>`}
+function tog(id){const a=S.acts.find(x=>x.id==id);a.done=!a.done;save();render()}
+function editAct(id){const a=S.acts.find(x=>x.id==id)||{n:"",t:"15:30",f:FREQ[0],i:"⭐"};
+$("#modal").innerHTML=`<div class="ov"><div class="sh"><h2 style="margin-top:0">${id?"Editar":"Nova"} atividade</h2>
+<label>Nome</label><input id="an" value="${esc(a.n)}" placeholder="Ex.: Jogo da memória">
+<label>Horário</label><input id="at" type="time" value="${a.t}">
+<label>Frequência</label><select id="af">${FREQ.map(f=>`<option ${f==a.f?"selected":""}>${f}</option>`).join("")}</select>
+<button class="btn" onclick="saveAct(${id})">Salvar</button>
+${id?`<button class="btn s" onclick="delAct(${id})">Excluir atividade</button>`:""}
+<button class="btn s" onclick="closeM()">Cancelar</button></div></div>`}
+function closeM(){$("#modal").innerHTML=""}
+function saveAct(id){const n=$("#an").value.trim();if(!n){$("#an").focus();return}
+const o={n,t:$("#at").value||"10:00",f:$("#af").value};
+if(id)Object.assign(S.acts.find(x=>x.id==id),o);else S.acts.push({id:Date.now(),i:"⭐",done:false,...o});
+save();closeM();render()}
+function delAct(id){S.acts=S.acts.filter(x=>x.id!=id);save();closeM();render()}
+function diario(){
+const loc=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16);
+return DEMO+`<h1>Diário da família</h1><p class="mu">Área para os familiares anotarem o que observaram.</p>
+<div class="card"><label style="margin-top:0">Data e horário</label><input id="ed" type="datetime-local" value="${loc}">
+<label>O que foi observado?</label>${TIPOS.map(t=>`<label class="opt"><input type="checkbox" name="tp" value="${t[0]}">${t[1]}</label>`).join("")}
+<label>Exemplo concreto do que aconteceu</label><textarea id="ex" rows="3" placeholder="Ex.: Perguntou três vezes o mesmo assunto durante o almoço."></textarea>
+<label>Sono e cansaço</label><select id="es"><option>Dormiu bem</option><option>Dormiu mal</option><option>Muito cansaço</option></select>
+<label>Quantos lembretes foram necessários?</label><input id="el" type="number" min="0" value="0">
+<label>Autonomia (opcional)</label><input id="ea" placeholder="Ex.: Tomou banho sozinha.">
+<button class="btn" onclick="addEnt()">Salvar registro</button></div>
+<h2>Registros recentes</h2>`+S.ent.slice().sort((a,b)=>b.dt.localeCompare(a.dt)).slice(0,6).map(e=>`<div class="card"><b>${fd(e.dt)}</b> · <span class="mu">${e.sono}</span><p>${e.tipos.map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</p><p>${esc(e.ex)}</p></div>`).join("")}
+function addEnt(){const tipos=[...document.querySelectorAll("[name=tp]:checked")].map(x=>x.value);
+const ex=$("#ex").value.trim();if(!tipos.length&&!ex){$("#ex").placeholder="Marque o que foi observado ou escreva um exemplo aqui.";$("#ex").focus();return}
+S.ent.push({id:Date.now(),dt:new Date($("#ed").value||Date.now()).toISOString(),tipos,ex,sono:$("#es").value,lemb:+$("#el").value||0,aut:$("#ea").value.trim()});
+save();render()}
+function bars(data,labels,max,col){const w=300,h=130,bw=w/data.length;
+return `<svg viewBox="0 0 ${w} ${h+26}" role="img">`+data.map((v,i)=>{const bh=max?v/max*h:0;
+return `<rect x="${i*bw+8}" y="${h-bh}" width="${bw-16}" height="${bh}" rx="8" fill="${col}"/><text x="${i*bw+bw/2}" y="${h-bh-4}" text-anchor="middle" font-size="13" fill="currentColor">${v}</text><text x="${i*bw+bw/2}" y="${h+18}" text-anchor="middle" font-size="12" fill="currentColor" opacity=".7">${labels[i]}</text>`}).join("")+"</svg>"}
+function stats(days){const lim=Date.now()-days*864e5,E=S.ent.filter(e=>new Date(e.dt)>lim);
+return{E,lemb:E.reduce((s,e)=>s+e.lemb,0)}}
+function familia(){
+const dn=["dom","seg","ter","qua","qui","sex","sáb"],labs=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);labs.push(dn[d.getDay()])}
+const feitas=S.hist.map(x=>x[0]).concat(S.acts.filter(a=>a.done).length),prev=S.hist.map(x=>x[1]).concat(S.acts.length);
+const tf=feitas.reduce((a,b)=>a+b,0),tp=prev.reduce((a,b)=>a+b,0);
+const wk=[3,2,1,0].map(w=>S.ent.filter(e=>{const a=(Date.now()-new Date(e.dt))/864e5;return a>=w*7&&a<w*7+7}).length);
+const s=stats(7);
+return `<div class="note">🔒 Área da família. Protegida por PIN. Veja “Segurança”, no fim da tela.</div><h1>Painel da família</h1>
+<div class="row"><div class="card"><div class="big">${tf}</div><span class="mu">atividades feitas em 7 dias</span></div><div class="card"><div class="big">${tp-tf}</div><span class="mu">não realizadas</span></div></div>
+<div class="card"><div class="big">${s.lemb}</div><span class="mu">lembretes necessários nos últimos 7 dias</span></div>
+<h2>Atividades por dia</h2><div class="card">${bars(feitas,labs,Math.max(...prev),"var(--g)")}</div>
+<h2>Registros por semana</h2><div class="card">${bars(wk,["há 3 sem.","há 2 sem.","sem. passada","esta sem."],Math.max(...wk,1),"var(--wn)")}<p class="mu">Compara quantos registros do diário foram feitos em cada semana.</p></div>
+<h2>Observações sobre autonomia</h2>`+(S.ent.filter(e=>e.aut).slice(-3).reverse().map(e=>`<div class="card"><b>${fd(e.dt)}</b><p>${esc(e.aut)}</p></div>`).join("")||'<p class="mu">Nenhuma ainda.</p>')+
+`<div class="note">Estes números organizam o que a família observou. Eles não são diagnóstico e não indicam, sozinhos, melhora ou piora clínica. Converse sempre com a equipe médica.</div>
+<h2>Segurança</h2><div class="card"><button class="btn" style="margin-top:0" onclick="unlocked=false;render()">🔒 Bloquear agora</button><label>Novo PIN (4 números)</label><input id="np" inputmode="numeric" maxlength="4" placeholder="0000"><button class="btn s" onclick="setPin()">Alterar PIN</button><p id="pm" class="mu"></p><p class="mu">Neste protótipo o PIN fica só neste navegador. Não é segurança real.</p></div>
+<h2>Backup dos dados</h2><div class="card"><button class="btn" style="margin-top:0" onclick="expData()">💾 Salvar cópia dos dados</button><label>Restaurar uma cópia</label><input type="file" accept=".json,application/json" onchange="impData(this.files[0])"><p id="bm" class="mu">A cópia é um arquivo que você guarda no celular ou no e-mail.</p></div>`}
+function relatorio(){const s=stats(rep);
+const cnt={};s.E.forEach(e=>e.tipos.forEach(t=>cnt[t]=(cnt[t]||0)+1));
+return `<h1>Relatório</h1><p class="mu">Resumo para levar à consulta médica.</p>
+<label>Período</label><select onchange="rep=+this.value;render()"><option value="7" ${rep==7?"selected":""}>Últimos 7 dias</option><option value="14" ${rep==14?"selected":""}>Últimos 14 dias</option><option value="30" ${rep==30?"selected":""}>Últimos 30 dias</option></select>
+<div class="card"><h2 style="margin-top:0">Resumo</h2>
+<p><b>Atividades em andamento:</b> ${S.acts.map(a=>esc(a.n)).join(", ")||"nenhuma"}.</p>
+<p><b>Registros no período:</b> ${s.E.length} · <b>Lembretes necessários:</b> ${s.lemb}</p>
+<p><b>Tipos de registro:</b></p><p>${Object.keys(cnt).map(k=>`<span class="tag">${esc(k)}: ${cnt[k]}</span>`).join("")||"Nenhum."}</p>
+<p><b>Exemplos concretos:</b></p>${s.E.map(e=>`<p>• ${fd(e.dt)}: ${esc(e.ex)}</p>`).join("")}
+<p><b>Para conversar com o médico:</b> mudanças percebidas pela família, sono e cansaço, e dúvidas sobre as atividades.</p></div>
+<button class="btn" onclick="expPdf()">📄 Baixar PDF</button><p id="pm2" class="mu"></p>
+<div class="note">Relatório feito a partir de observações da família. Não substitui avaliação médica.</div>`}
+render();
+try{if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")}catch(e){}
+</script></body></html>
